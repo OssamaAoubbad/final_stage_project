@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "336532273008",
+    "project_id": "stage-project-f5d61",
+    "storage_bucket": "stage-project-f5d61.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:336532273008:android:328fe050e53c3628bd81b5",
+        "android_client_info": {
+          "package_name": "est.uca.ac.ma.est1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVmv100Kc9D0INeYkuRn43DF8Ol_5XOik"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:est1/features/authentification/model/auth_model.dart';
+import 'package:est1/appointments/components/appointments_card.dart';
+import 'package:est1/conseiller/components/conseiller_card.dart';
+import 'package:est1/utils/config.dart';
+import 'package:intl/intl.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  Widget build(BuildContext context) {
+    Config().init(context);
+    Map<String, dynamic> user = Provider.of<AuthModel>(context).getUser;
+    Map<String, dynamic> appointment =
+        Provider.of<AuthModel>(context).getAppointment;
+    List<dynamic> conseillers = Provider.of<AuthModel>(context).getConseiller;
+    print(conseillers);
+    if (user.isEmpty || user == null) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    print(user);
+    print(appointment);
+
+    String userName = user['name'] ?? 'No Name';
+    String userProfileImage =
+        user['profile_photo_url'] ?? 'assets/images/logo.png';
+    print(conseillers);
+
+    String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+    print(todayDate);
+
+    List<dynamic> todayAppointments =
+        appointment['appointments']?.where((appt) {
+              return appt['date'] == todayDate;
+            }).toList() ??
+            [];
+
+    for (var appt in todayAppointments) {
+      if (appt['category'] == null) {
+        var conseiller = conseillers.firstWhere(
+          (con) => con['cons_id'] == appt['cons_id'],
+          orElse: () => null,
+        );
+        if (conseiller != null) {
+          appt['category'] = conseiller['category'];
+        }
+      }
+    }
+
+    print(todayAppointments);
+
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      userName,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundImage: NetworkImage(userProfileImage),
+                    ),
+                  ],
+                ),
+                Config.spaceSmall,
+                const Center(
+                  child: Text(
+                    'Appointment Today',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Config.spaceSmall,
+                todayAppointments.isNotEmpty
+                    ? AppointmentCard(
+                        conseiller: todayAppointments.first,
+                        color: Config.primaryColor,
+                      )
+                    : Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(20),
+                            child: Text(
+                              'No Appointment Today',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                Config.spaceSmall,
+                const Center(
+                  child: Text(
+                    'Nos Conseillers',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Config.spaceSmall,
+                conseillers.isNotEmpty
+                    ? Column(
+                        children: List.generate(conseillers.length, (index) {
+                          return ConseillerCard(
+                            conseiller: conseillers[index],
+                          );
+                        }),
+                      )
+                    : const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text(
+                            'No Conseillers Available',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
