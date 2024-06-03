@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class UserService extends ChangeNotifier{
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'http://192.168.185.253:80/api',
+    baseUrl: 'http://192.168.0.142:8000/api',
     validateStatus: (status) {
       return status != null && status < 500;
     },

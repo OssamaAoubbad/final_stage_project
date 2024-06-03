@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:est1/providers/user_service.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -171,9 +172,12 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
                       readOnly: true,
                     ),
                     const SizedBox(height: AppSizes.spaceBtwItems),
-                    ElevatedButton(
-                      onPressed: _updateProfile,
-                      child: const Text('Update Profile'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _updateProfile,
+                        child: const Text('Update Profile'),
+                      ),
                     ),
                   ],
                 ),

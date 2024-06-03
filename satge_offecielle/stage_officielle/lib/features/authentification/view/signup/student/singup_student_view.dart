@@ -24,7 +24,7 @@ class SingUpScreenStudent extends StatelessWidget {
               Text(AppTexts.signupTitle,style: Theme.of(context).textTheme.headlineMedium,),
               const SizedBox(height: AppSizes.spaceBtwSections,),
               //Form
-              const AppSingUpFormStudent(),
+              AppSingUpFormStudent(),
 
             ],
           ),

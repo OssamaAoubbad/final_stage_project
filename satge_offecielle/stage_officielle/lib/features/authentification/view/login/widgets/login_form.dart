@@ -104,7 +104,7 @@ class _LoginFormState extends State<LoginForm> {
                     title: 'Sign In',
                     onPressed: () => _signIn(dioProvider),
                     disable: false,
-                    width: 150,
+                    width: double.infinity,
                     disabled: false,
                   ),
 /*

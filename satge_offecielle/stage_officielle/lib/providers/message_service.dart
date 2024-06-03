@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class MessageService extends ChangeNotifier {
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'http://192.168.185.253:80/api',
+    baseUrl: 'http://192.168.0.142:8000/api',
 
     connectTimeout: Duration(seconds: 10),
     receiveTimeout: Duration(seconds: 10),
