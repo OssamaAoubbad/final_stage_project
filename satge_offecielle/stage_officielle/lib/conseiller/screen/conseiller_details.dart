@@ -1,17 +1,12 @@
 import 'package:est1/common/components/button.dart';
 import 'package:est1/common/components/custom_appbar.dart';
-
 import 'package:est1/features/authentification/model/auth_model.dart';
-import 'package:est1/my_App.dart';
-import 'package:est1/providers/dio_provider.dart';
 import 'package:est1/conseiller/screen/booking_page.dart';
-import 'package:est1/features/student/model/auth_model.dart';
-import 'package:est1/providers/dio_provider.dart';
 import 'package:est1/utils/config.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:get/get.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 class ConseillerDetails extends StatefulWidget {
   const ConseillerDetails({super.key, required this.conseiller});
@@ -35,17 +30,15 @@ class _ConseillerDetailsState extends State<ConseillerDetails> {
     // Add default values to avoid null or empty values
     String conseillerName = conseiller['name'] ?? 'Unknown';
     String conseillerProfile = conseiller['profile_photo_url'] ?? 'assets/default_profile.png';
-    String conseillerCategory = conseiller['conseiller']['category'] ?? 'No Category';
-    String conseillerBio = conseiller['conseiller']['bio_data'] ?? 'No Bio Data';
-    int conseillerExperience = conseiller['conseiller'] ['experience']?? 0;
+    String conseillerCategory = conseiller['category'] ?? 'No Category';
+    String conseillerBio = conseiller['bio_data'] ?? 'No Bio Data';
+    int conseillerExperience = conseiller['experience'] ?? 0;
 
     return Scaffold(
       appBar: CustomAppBar(
         appTitle: 'Conseiller Details',
         icon: const FaIcon(Icons.arrow_back_ios),
-        actions: [
-        
-        ],
+        actions: [],
       ),
       body: SafeArea(
         child: Column(
@@ -68,10 +61,10 @@ class _ConseillerDetailsState extends State<ConseillerDetails> {
                 width: double.infinity,
                 title: 'Book Appointment',
                 onPressed: () {
-      Navigator.of(context).push(MaterialPageRoute(
-        builder: (context) => BookingPage(idConseiller: conseiller['id']), // Assuming 'cons_id' is the identifier for the conseiller
-      ));
-    },
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => BookingPage(idConseiller: conseiller['id']), // Assuming 'id' is the identifier for the conseiller
+                  ));
+                },
                 disable: false, disabled: false,
               ),
             ),
@@ -181,7 +174,7 @@ class DetailBody extends StatelessWidget {
           ),
           Config.spaceSmall,
           Text(
-            'Mr. $conseillerName is an experienced $conseillerCategory Specialist at informatique.',
+            'Mr. $conseillerName is an experienced $conseillerCategory Specialist.',
             style: const TextStyle(
               fontWeight: FontWeight.w500,
               height: 1.5,
@@ -205,13 +198,13 @@ class ConseillerInfo extends StatelessWidget {
     return Row(
       children: <Widget>[
         InfoCard(
-          label: 'Experiences',
+          label: 'Experience',
           value: '$exp years',
         ),
         const SizedBox(
           width: 15,
         ),
-        const InfoCard(
+        InfoCard(
           label: 'Rating',
           value: '4.6',
         ),

@@ -1,23 +1,24 @@
+import 'package:est1/features/student/view/chat/chat_list_etudiant.dart';
+import 'package:est1/features/student/view/chat/chat_screen_etudiant.dart';
 import 'package:est1/providers/dio_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'chat_screen_etudiant.dart';
 
 class NewConversationScreenEtudiant extends StatefulWidget {
   @override
-  _NewConversationScreenEtudiantState createState() =>
-      _NewConversationScreenEtudiantState();
+  _NewConversationScreenEtudiantState createState() => _NewConversationScreenEtudiantState();
 }
 
-class _NewConversationScreenEtudiantState
-    extends State<NewConversationScreenEtudiant> {
+class _NewConversationScreenEtudiantState extends State<NewConversationScreenEtudiant> {
   List<dynamic> conseillers = [];
+  List<dynamic> conversations = [];
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _loadConseillers();
+    _loadConversations();
   }
 
   Future<void> _loadConseillers() async {
@@ -28,51 +29,82 @@ class _NewConversationScreenEtudiantState
         List<dynamic> response = await DioProvider().getConseillers(token);
         setState(() {
           conseillers = response;
-          print(conseillers);
           isLoading = false;
         });
+        print(conseillers);
       } catch (e) {
         print("Error fetching conseillers: $e");
       }
+    } else {
+      print("Token is null");
     }
   }
 
-  Future<void> _createConversation(int conseillerId) async {
+  Future<void> _loadConversations() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+    if (token != null) {
+      try {
+        List<dynamic> response = await DioProvider().getConversations(token);
+        setState(() {
+          conversations = response;
+        });
+      } catch (e) {
+        print("Error fetching conversations: $e");
+      }
+    } else {
+      print("Token is null");
+    }
+  }
+
+  Future<void> _createOrOpenConversation(int conseillerId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
     int? etudiantId = prefs.getInt('userId');
-   
 
-   
-    
     if (token != null && etudiantId != null) {
-      try {
-        print(
-            'Creating conversation with conseiller_id: $conseillerId and etudiant_id: $etudiantId');
-        var response = await DioProvider()
-        .createConversation(token, conseillerId, etudiantId);
-        if (response.statusCode == 201) {
-          print('Conversation created successfully: ${response.data}');
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) =>
-                  ChatScreenEtudiant(conversationId: response.data['id']),
-            ),
-          );
-        } else if (response.statusCode == 302) {
-          print('Redirected to: ${response.headers.value('location')}');
-        } else {
-          print(
-              'Failed to create conversation, status code: ${response.statusCode}');
+      var existingConversation = conversations.firstWhere(
+        (conversation) =>
+            conversation['etudiant_id'] == etudiantId &&
+            conversation['conseiller_id'] == conseillerId,
+        orElse: () => null,
+      );
+
+      if (existingConversation != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChatScreenEtudiant(conversationId: existingConversation['id']),
+          ),
+        );
+      } else {
+        try {
+          var response = await DioProvider()
+              .createConversation(token, etudiantId, conseillerId);
+          if (response.statusCode == 201) {
+            // Reload conversations
+            await _loadConversations();
+            setState(() {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ChatScreenEtudiant(conversationId: response.data['id']),
+                ),
+              );
+            });
+          } else if (response.statusCode == 302) {
+            print('Redirected to: ${response.headers.value('location')}');
+          } else {
+            print('Failed to create conversation, status code: ${response.statusCode}');
+          }
+        } catch (e) {
+          print("Error creating conversation: $e");
         }
-      } catch (e) {
-        print("Error creating conversation: $e");
       }
     } else {
-      print("Token or etudiant_id is null");
+      print("Token or etudiantId is null");
     }
-    
   }
 
   @override
@@ -87,15 +119,14 @@ class _NewConversationScreenEtudiantState
               itemCount: conseillers.length,
               itemBuilder: (context, index) {
                 var conseiller = conseillers[index];
-                print(conseiller['id']);
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundImage:
-                        NetworkImage(conseiller['profile_photo_url']),
+                        NetworkImage(conseiller['profile_photo_path'] ?? ''),
                   ),
                   title: Text(conseiller['name']),
                   onTap: () {
-                    _createConversation(conseiller['id']);
+                    _createOrOpenConversation(conseiller['id']);
                   },
                 );
               },

@@ -21,25 +21,47 @@ class AppointmentsController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index()
-    {
-        $appointments = Appointments::where('etudiant_id', Auth::user()->id)->get();
-        $conseillers = User::where('type', 'conseiller')->get();
-        
-        foreach ($appointments as $appointment) {
-            foreach ($conseillers as $conseiller) {
+{
+    $user = Auth::user();
+
+    // Check if the user is an etudiant or a conseiller
+    if ($user->type == 'etudiant') {
+        // Fetch appointments where the user is the etudiant
+        $appointments = Appointments::where('etudiant_id', $user->id)->get();
+    } else if ($user->type == 'conseiller') {
+        // Fetch appointments where the user is the conseiller
+        $appointments = Appointments::where('cons_id', $user->id)->get();
+    } else {
+        return response()->json(['error' => 'Invalid user type'], 400);
+    }
+
+    // Fetch all conseillers and etudiants to add their details to the appointments
+    $conseillers = User::where('type', 'conseiller')->get()->keyBy('id');
+    $etudiants = User::where('type', 'etudiant')->get()->keyBy('id');
+
+    foreach ($appointments as $appointment) {
+        if ($user->type == 'etudiant') {
+            // Add conseiller details to the appointment
+            if ($conseillers->has($appointment->cons_id)) {
+                $conseiller = $conseillers->get($appointment->cons_id);
                 $details = $conseiller->conseiller;
-                if ($appointment->cons_id == $conseiller->id) {
-                    $appointment['conseiller_name'] = $conseiller->name;
-                    $appointment['conseiller_profile'] = $conseiller->profile_photo_url;
-                    $appointment['category'] = $details->category ?? 'No Category'; // Assurez-vous d'inclure la catégorie
-                }
+                $appointment['conseiller_name'] = $conseiller->name;
+                $appointment['conseiller_profile'] = $conseiller->profile_photo_url;
+                $appointment['category'] = $details->category ?? 'No Category'; // Assurez-vous d'inclure la catégorie
+            }
+        } else if ($user->type == 'conseiller') {
+            // Add etudiant details to the appointment
+            if ($etudiants->has($appointment->etudiant_id)) {
+                $etudiant = $etudiants->get($appointment->etudiant_id);
+                $appointment['etudiant_name'] = $etudiant->name;
+                $appointment['etudiant_profile'] = $etudiant->profile_photo_url;
+                $appointment['etudiant_email'] = $etudiant->email;
             }
         }
-    
-        return response()->json($appointments); // Retourne les données en format JSON
     }
-    
-   
+
+    return response()->json($appointments); // Return the data in JSON format
+}
 
 
     /**

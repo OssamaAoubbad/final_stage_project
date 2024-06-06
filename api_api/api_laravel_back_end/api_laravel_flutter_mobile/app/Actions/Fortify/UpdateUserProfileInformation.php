@@ -1,8 +1,8 @@
 <?php
 
 namespace App\Actions\Fortify;
-use App\Models\Admin;
 
+use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
@@ -22,6 +22,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'photo' => ['nullable', 'mimes:jpg,jpeg,png', 'max:1024'],
+            'bio_data' => ['nullable', 'string'],
+            'experience' => ['nullable', 'string'],
+            'category' => ['nullable', 'string'],
         ])->validateWithBag('updateProfileInformation');
 
         if (isset($input['photo'])) {
@@ -37,13 +40,15 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'email' => $input['email'],
             ])->save();
         }
-        $admin=Admin::where('admin_id',$user->id)->update([
-          'experience'=>$input['experience'],
-            'bio_data'=>$input['bio_data'],
-            'category'=>$input['category'],
 
-
-        ]);
+        $admin = Admin::where('admin_id', $user->id)->first();
+        if ($admin) {
+            $admin->update([
+                'experience' => $input['experience'] ?? $admin->experience,
+                'bio_data' => $input['bio_data'] ?? $admin->bio_data,
+                'category' => $input['category'] ?? $admin->category,
+            ]);
+        }
     }
 
     /**

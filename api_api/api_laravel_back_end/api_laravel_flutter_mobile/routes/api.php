@@ -71,13 +71,15 @@ Route::middleware('auth:sanctum')->group(function() {
 
 // Routes for Conseillers
 Route::middleware('auth:sanctum')->group(function() {
-    Route::get('/conseillers', [ConseillerController::class, 'index']);
+   // Route::get('/conseillers', [ConseillerController::class, 'index']);
     Route::get('/conseillers/{id}', [ConseillerController::class, 'show']);
     Route::put('/conseillers/{id}', [ConseillerController::class, 'update']);
     Route::delete('/conseillers/{id}', [ConseillerController::class, 'destroy']);
     Route::post('/conseillers/logout', [ConseillerController::class, 'logout']);
      Route::post('/conseillers/login', [ConseillerController::class, 'login']);
-     Route::get('/conseillers', [UserController::class, 'getConseillers']);
+    Route::get('/conseillers', [UserController::class, 'getConseillers']);
+    Route::get('/etudiants', [UserController::class, 'getEtudiants']);
+
 
 });
 

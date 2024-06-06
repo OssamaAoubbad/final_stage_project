@@ -50,24 +50,28 @@ class UserController extends Controller
     }
 
     public function updateProfilePhoto(Request $request)
-{
-    $request->validate([
-        'profile_photo' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:2048',
-    ]);
-
-    $user = Auth::user();
-
-    if ($request->hasFile('profile_photo')) {
-        $file = $request->file('profile_photo');
-        $path = $file->store('profile_photos', 'public');
-
-        $user->profile_photo_path = $path;
-        $user->save();
+    {
+        $request->validate([
+            'profile_photo' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:2048',
+        ]);
+    
+        $user = Auth::user();
+    
+        if ($request->hasFile('profile_photo')) {
+            $file = $request->file('profile_photo');
+            $path = $file->store('profile_photos', 'public');
+    
+            $user->profile_photo_path = $path;
+            $user->save();
+    
+            // Construct the full URL
+            $fullUrl = url(Storage::url($path));
+        }
+    
+        return response()->json(['message' => 'Profile photo updated successfully', 'profile_photo_url' => $fullUrl]);
     }
-
-    return response()->json(['message' => 'Profile photo updated successfully', 'profile_photo_url' => $user->profile_photo_path]);
-}
-
+    
+    
 
     public function login(Request $request)
     {
@@ -142,6 +146,22 @@ class UserController extends Controller
             $conseillers
         );
     }
+
+    public function getEtudiants()
+    {
+        // Récupérer tous les utilisateurs de type conseiller avec leurs informations de conseiller
+        $etudiants = User::with('etudiant')->where('type', 'etudiant')->get();
+    
+        // Vérifiez que chaque utilisateur a les détails associés dans la relation conseiller
+        $etudiantDetails = $etudiants->map(function($user) {
+            return $user->etudiant;
+        });
+    
+        return response()->json(
+            $etudiants
+        );
+    }
+    
     
 
 

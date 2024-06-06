@@ -5,6 +5,7 @@ import 'package:est1/appointments/components/appointments_card.dart';
 import 'package:est1/conseiller/components/conseiller_card.dart';
 import 'package:est1/utils/config.dart';
 import 'package:intl/intl.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -18,10 +19,9 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     Config().init(context);
     Map<String, dynamic> user = Provider.of<AuthModel>(context).getUser;
-    Map<String, dynamic> appointment =
-        Provider.of<AuthModel>(context).getAppointment;
+    Map<String, dynamic> appointment = Provider.of<AuthModel>(context).getAppointment;
     List<dynamic> conseillers = Provider.of<AuthModel>(context).getConseiller;
-    print(conseillers);
+
     if (user.isEmpty || user == null) {
       return const Scaffold(
         body: Center(
@@ -30,23 +30,13 @@ class _HomePageState extends State<HomePage> {
       );
     }
 
-    print(user);
-    print(appointment);
-
     String userName = user['name'] ?? 'No Name';
-    String userProfileImage =
-        user['profile_photo_url'] ?? 'assets/images/logo.png';
-    print(conseillers);
-
+    String userProfileImage = user['profile_photo_url'] ?? 'assets/images/logo.png';
     String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-    print(todayDate);
-
-    List<dynamic> todayAppointments =
-        appointment['appointments']?.where((appt) {
-              return appt['date'] == todayDate;
-            }).toList() ??
-            [];
+    List<dynamic> todayAppointments = appointment['appointments']?.where((appt) {
+      return appt['date'] == todayDate;
+    }).toList() ?? [];
 
     for (var appt in todayAppointments) {
       if (appt['category'] == null) {
@@ -59,8 +49,6 @@ class _HomePageState extends State<HomePage> {
         }
       }
     }
-
-    print(todayAppointments);
 
     return Scaffold(
       body: Padding(
@@ -134,12 +122,18 @@ class _HomePageState extends State<HomePage> {
                 ),
                 Config.spaceSmall,
                 conseillers.isNotEmpty
-                    ? Column(
-                        children: List.generate(conseillers.length, (index) {
+                    ? CarouselSlider.builder(
+                        itemCount: conseillers.length,
+                        itemBuilder: (context, index, realIdx) {
                           return ConseillerCard(
                             conseiller: conseillers[index],
                           );
-                        }),
+                        },
+                        options: CarouselOptions(
+                          height: 200,
+                          autoPlay: true,
+                          enlargeCenterPage: true,
+                        ),
                       )
                     : const Center(
                         child: Padding(

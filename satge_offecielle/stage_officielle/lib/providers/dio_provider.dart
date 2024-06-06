@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:est1/providers/appointment_service.dart';
 import 'package:est1/providers/calendar_service.dart';
+import 'package:est1/providers/etudiant_service.dart';
 import 'package:est1/providers/event_service.dart';
 import 'package:est1/providers/user_service.dart';
 import 'package:est1/providers/message_service.dart';
@@ -14,6 +15,8 @@ class DioProvider extends ChangeNotifier {
   final CalendarService _calendarService = CalendarService();
   final MessageService _messageService = MessageService();
   final ConseillerService _conseillerService = ConseillerService();
+    final EtudiantService _etudiantService = EtudiantService();
+
 
   // Méthodes utilisateur
   Future<bool> getToken(String email, String password) async {
@@ -114,5 +117,9 @@ class DioProvider extends ChangeNotifier {
   }
 
  
+  // Méthodes etudiants
+  Future<List<dynamic>> getEtudiants(String token) async {
+    return await _etudiantService.getEtudiants(token);
+  }
 
 }

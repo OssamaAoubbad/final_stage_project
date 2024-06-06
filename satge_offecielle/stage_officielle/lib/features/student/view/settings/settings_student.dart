@@ -1,5 +1,8 @@
+import 'package:est1/appointments/view/appointment_conseiller.dart';
 import 'package:est1/common/widgets/list_tile/user_profile_tile.dart';
 import 'package:est1/features/authentification/view/login/login_view.dart';
+import 'package:est1/features/notification/view/notificationView.dart';
+import 'package:est1/features/student/view/chat/chat_list_etudiant.dart';
 import 'package:est1/features/student/view/profile/profile_student.dart';
 import 'package:est1/features/student/view/settings/widgets/section_heading.dart';
 import 'package:est1/providers/user_service.dart';
@@ -10,9 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:est1/common/widgets/appbar/appbar.dart';
 import 'package:est1/common/widgets/custom_shapes/container/primary_header_container.dart';
-import 'package:est1/common/widgets/image/circulat_image.dart';
 import 'package:est1/utils/constants/colors.dart';
-import 'package:est1/utils/constants/images_strings.dart';
 import 'package:est1/utils/constants/sizes.dart';
 
 class AppSettingsStudentScreen extends StatelessWidget {
@@ -91,7 +92,7 @@ class AppSettingsStudentScreen extends StatelessWidget {
                         ),
                         ListTile(
                           leading: AppCircularImage(
-                            imageProvider: NetworkImage(profile['user']['profile_photo_url']),
+                            imageProvider: NetworkImage(profile['user']['profile_photo_path']),
                             width: 80,
                             height: 80,
                           ),
@@ -125,14 +126,26 @@ class AppSettingsStudentScreen extends StatelessWidget {
                           icon: Iconsax.bag_tick,
                           title: 'My Appointments',
                           subTitle: 'In-progress and Completed Appointments',
-                          onTap: () {},
+                          onTap: () {
+                              Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>  AppointmentPageConseiller()),
+                      );
+                          },
                         ),
                         const SizedBox(height: AppSizes.spaceBtwItems),
                         AppSettingsMenuTile(
                           icon: Iconsax.notification,
                           title: 'Notifications',
                           subTitle: 'Set any kind of notification message',
-                          onTap: () {},
+                          onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => const NotificationScreen()),
+                      );
+                    },
                         ),
                         const SizedBox(height: AppSizes.spaceBtwItems),
                         AppSettingsMenuTile(
@@ -146,7 +159,13 @@ class AppSettingsStudentScreen extends StatelessWidget {
                           icon: Iconsax.message,
                           title: 'Message',
                           subTitle: 'Select an advisor and start chat',
-                          onTap: () {},
+                          onTap: () {
+                             Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>  ChatListScreenEtudiant()),
+                      );
+                          },
                         ),
                         const SizedBox(height: AppSizes.spaceBtwSections),
                         OutlinedButton(

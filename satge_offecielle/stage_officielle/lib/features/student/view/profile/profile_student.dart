@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:est1/providers/user_service.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:est1/utils/constants/sizes.dart';
 
 class AppProfileScreenStudent extends StatefulWidget {
@@ -21,6 +21,7 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
   final TextEditingController _dobController = TextEditingController();
   File? _profileImage;
   late Future<Map<String, dynamic>> _profileData;
+  bool _isPickingImage = false; // Variable to track if image picker is active
 
   @override
   void initState() {
@@ -59,26 +60,61 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
   }
 
   Future<void> _pickImage() async {
+    if (_isPickingImage) return; // If already picking an image, return immediately
+    setState(() {
+      _isPickingImage = true; // Set the flag to true when starting image picking
+    });
     final ImagePicker picker = ImagePicker();
-    final XFile? pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedFile;
+    try {
+      pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    } catch (e) {
+      print('Image picker error: $e');
+      setState(() {
+        _isPickingImage = false; // Reset the flag if picking image fails
+      });
+      return;
+    }
+
     if (pickedFile != null) {
       setState(() {
-        _profileImage = File(pickedFile.path);
+        _profileImage = File(pickedFile!.path);
       });
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('token') ?? '';
-      bool success = await UserService().updateProfilePhoto(token, _profileImage!);
-      if (success) {
-        setState(() {
-          _profileData = _loadProfile();
-        });
-      } else {
+
+      try {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        final token = prefs.getString('token') ?? '';
+
+        if (token.isEmpty) {
+          throw Exception('Token is missing');
+        }
+
+        bool success = await UserService().updateProfilePhoto(token, _profileImage!);
+
+        if (success) {
+          setState(() {
+            _profileData = _loadProfile();
+          });
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('Profile photo updated successfully'),
+          ));
+        } else {
+          throw Exception('Failed to update profile photo on the server');
+        }
+      } catch (error) {
+        print('Failed to update profile photo: $error'); // Debug statement
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Failed to update profile photo'),
           backgroundColor: Colors.red,
         ));
       }
+    } else {
+      print('No image selected');
     }
+
+    setState(() {
+      _isPickingImage = false; // Reset the flag after picking image
+    });
   }
 
   Future<void> _selectDate(BuildContext context) async {
@@ -88,10 +124,25 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
     );
+
     if (selectedDate != null) {
       setState(() {
         _dobController.text = "${selectedDate.toLocal()}".split(' ')[0];
       });
+    }
+  }
+
+  ImageProvider _getProfileImage(String? profilePhotoUrl) {
+    if (_profileImage != null) {
+      return FileImage(_profileImage!);
+    } else if (profilePhotoUrl != null && profilePhotoUrl.isNotEmpty) {
+      if (Uri.parse(profilePhotoUrl).isAbsolute) {
+        return CachedNetworkImageProvider(profilePhotoUrl);
+      } else {
+        return AssetImage('assets/images/users-icon.jpg');
+      }
+    } else {
+      return AssetImage('assets/images/users-icon.jpg');
     }
   }
 
@@ -110,21 +161,26 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
             return Center(child: Text('No profile data found'));
           } else {
             final profile = snapshot.data!;
+            final profilePhotoUrl = profile['user']['profile_photo_url'];
+            final profileImage = _getProfileImage(profilePhotoUrl);
+
             return SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(AppSizes.defaultSpace),
                 child: Column(
                   children: [
-                    // Profile Picture
                     SizedBox(
                       width: double.infinity,
                       child: Column(
                         children: [
                           CircleAvatar(
                             radius: 40,
-                            backgroundImage: _profileImage != null
-                                ? FileImage(_profileImage!)
-                                : NetworkImage(profile['user']['profile_photo_url']) as ImageProvider,
+                            backgroundImage: profileImage,
+                            onBackgroundImageError: (_, __) {
+                              setState(() {
+                                _getProfileImage(profilePhotoUrl);
+                              });
+                            },
                           ),
                           TextButton(
                             onPressed: _pickImage,
@@ -133,7 +189,6 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
                         ],
                       ),
                     ),
-                    // Profile Info
                     const SizedBox(height: AppSizes.spaceBtwItems),
                     const Text('Profile Information', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: AppSizes.spaceBtwItems),
@@ -147,7 +202,6 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
                       decoration: InputDecoration(labelText: 'Email'),
                     ),
                     const SizedBox(height: AppSizes.spaceBtwItems),
-                    // Personal Info
                     const Text('Personal Information', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: AppSizes.spaceBtwItems),
                     TextField(

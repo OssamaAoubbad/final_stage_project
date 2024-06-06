@@ -35,7 +35,7 @@ class ChangeNameAdvisor extends StatelessWidget {
               child: Column(
                 children: [
                   TextFormField(
-                    validator: (value) => AppValidator.validateEmptyText('Center Name', value),
+                    validator: (value) => AppValidator.validateEmptyText('Conseiller Name', value),
                     expands: false,
                     decoration: const InputDecoration(labelText: AppTexts.firstName, prefixIcon: Icon(Iconsax.user)),
                   ),

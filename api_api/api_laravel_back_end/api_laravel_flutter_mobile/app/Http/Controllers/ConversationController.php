@@ -54,7 +54,7 @@ class ConversationController extends Controller
             'etudiant_id' => $request->etudiant_id,
         ]);
 
-        return response()->json($conversation, 200);
+        return response()->json($conversation, 201);
     }
 
     // app/Http/Controllers/ConversationController.php

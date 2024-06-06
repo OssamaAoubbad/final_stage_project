@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 
 class MessageService extends ChangeNotifier {
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'http://192.168.0.142:8000/api',
+    baseUrl: 'http://192.168.184.116:80/api',
 
-    connectTimeout: Duration(seconds: 10),
-    receiveTimeout: Duration(seconds: 10),
+    connectTimeout: Duration(seconds: 20),
+    receiveTimeout: Duration(seconds: 20),
     validateStatus: (status) {
       return status != null && status < 500;
     },
@@ -14,18 +14,14 @@ class MessageService extends ChangeNotifier {
 
   List<dynamic> conversations = [];
 
-  Future<dynamic> createConversation(String token, int conseillerId, int etudiantId) async {
+  Future<Response?> createConversation(String token, int etudiantId, int conseillerId) async {
     try {
       final response = await _dio.post(
         '/conversations',
         data: {'conseiller_id': conseillerId, 'etudiant_id': etudiantId},
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-      if (response.statusCode == 201) {
-        return response.data;
-      } else {
-        return null;
-      }
+      return response;
     } catch (error) {
       print("Error creating conversation: $error");
       return null;

@@ -1,9 +1,11 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 class EventService extends ChangeNotifier{
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'http://192.168.0.142:8000/api',
+    baseUrl: 'http://192.168.184.116:80/api',
     validateStatus: (status) {
       return status != null && status < 500;
     },
@@ -56,4 +58,26 @@ class EventService extends ChangeNotifier{
       return 'Error';
     }
   }
+   Future<String> submitFeedback(String token, int eventId, int etudiant_id,int rating, String feedback) async {
+    
+ var response = await _dio.post(
+        '/feed',
+        data: {
+        'etudiant_id': etudiant_id, // Adjust this based on your actual data structure
+        'event_id': eventId,
+        'rating': rating,
+        'reviews': feedback,
+        'reviewed_by': 'user', // Adjust this if necessary
+        'status': 'completed', // Adjust this if necessary
+      },
+        options: Options(headers: {'Authorization': 'Bearer $token'}));
+      
+
+    if (response.statusCode == 201) {
+      return 'Success';
+    } else {
+      return 'Error';
+    }
+  }
+
 }

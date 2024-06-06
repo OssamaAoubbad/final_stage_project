@@ -1,10 +1,11 @@
+
 import 'package:est1/events/components/events_card.dart';
-import 'package:est1/providers/event_service.dart';
-import 'package:est1/providers/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:est1/utils/config.dart';
+import 'package:est1/providers/event_service.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class EventsPage extends StatefulWidget {
   const EventsPage({super.key});
@@ -31,9 +32,8 @@ class _EventsPageState extends State<EventsPage> {
     });
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token') ?? '';
-    final userservice = Provider.of<UserService>(context, listen: false);
     try {
-      final response = await EventService().getEvents(token);
+      final response = await Provider.of<EventService>(context, listen: false).getEvents(token);
 
       if (response != 'Error') {
         if (mounted) {
@@ -75,9 +75,7 @@ class _EventsPageState extends State<EventsPage> {
               Config.spaceSmall,
               Expanded(
                 child: isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(),
-                      )
+                    ? const Center(child: CircularProgressIndicator())
                     : hasError
                         ? Center(
                             child: Column(
@@ -86,10 +84,7 @@ class _EventsPageState extends State<EventsPage> {
                                 const Text(
                                   'Failed to load events. Please try again.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.red,
-                                  ),
+                                  style: TextStyle(fontSize: 16, color: Colors.red),
                                 ),
                                 const SizedBox(height: 10),
                                 ElevatedButton(
@@ -106,7 +101,8 @@ class _EventsPageState extends State<EventsPage> {
                                   style: TextStyle(fontSize: 16),
                                 ),
                               )
-                            : ListView.builder(
+                            : MasonryGridView.builder(
+                                gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
                                 itemCount: events.length,
                                 itemBuilder: (context, index) {
                                   final event = events[index];

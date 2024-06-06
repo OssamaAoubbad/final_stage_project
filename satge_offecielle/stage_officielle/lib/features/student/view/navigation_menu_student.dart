@@ -26,7 +26,6 @@ class NavigationMenuStudent extends StatelessWidget {
             NavigationDestination(icon: Icon(Iconsax.home), label: "Home"),
             NavigationDestination(icon: Icon(Iconsax.calendar), label: "Appoint"),
             NavigationDestination(icon: Icon(Icons.event), label: "Events"),
-                        NavigationDestination(icon: Icon(Icons.event), label: "notification"),
 
             NavigationDestination(icon: Icon(Iconsax.message), label: "Chat"),
             NavigationDestination(icon: Icon(Iconsax.user), label: "Profile"),
@@ -46,7 +45,6 @@ class NavigationController extends GetxController {
     const AppointmentPage(),
     const EventsPage(), 
     // Add EventsPage to the screens list
-const NotificationScreen(), 
     ChatListScreenEtudiant(), // Chat screen for students
    // Replace with the actual NotificationPage
     const AppSettingsStudentScreen(),

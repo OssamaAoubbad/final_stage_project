@@ -38,20 +38,20 @@ class AppCircularImage extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(100),
         child: Center(
-          child: isNetworkImage ?
-          CachedNetworkImage(
-              fit: fit,
-              imageUrl: image,
-              errorWidget: (context,url,downloadProgress) => const Icon(Icons.error),
-              color: overlayColor,
-            ) :
-              Image(
-                  fit: fit,
-                  image: AssetImage(image),
-                  color: overlayColor,
+          child: isNetworkImage 
+            ? CachedNetworkImage(
+                fit: fit,
+                imageUrl: image,
+                errorWidget: (context, url, error) => const Icon(Icons.error),
+                color: overlayColor,
+              )
+            : Image(
+                fit: fit,
+                image: AssetImage(image),
+                color: overlayColor,
               ),
-          ),
-      ), // Image// Center
-    ); // Container
-  } // build
-} // AppCircularImage
+        ),
+      ),
+    );
+  }
+}

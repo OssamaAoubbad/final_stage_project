@@ -1,7 +1,8 @@
+import 'package:est1/appointments/view/appointment_conseiller.dart';
 import 'package:est1/events/view/event_page.dart';
-import 'package:est1/features/advisor/view/chat/chat_list_conseiller.dart';
-import 'package:est1/features/advisor/view/home/home_advisor.dart';
-import 'package:est1/features/advisor/view/settings/settings_advisor.dart';
+import 'package:est1/features/advisor/chat/chat_list_conseiller.dart';
+import 'package:est1/features/advisor/home/home_advisor.dart';
+import 'package:est1/features/advisor/settings/settings_advisor.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
@@ -37,8 +38,8 @@ class NavigationController extends GetxController {
   Rx<int> selectedIndex = 0.obs;
   final screens = [
     HomePageConseiller(), // Replace with actual home page for conseiller
-    Container(color: Colors.green),
-    const EventsPage(), // Replace with actual appointment page for conseiller
+AppointmentPageConseiller(),   
+ const EventsPage(), // Replace with actual appointment page for conseiller
     ChatListScreenConseiller(), // Chat screen for conseillers
     AppSettingsAdvisorScreen(), // Replace with actual settings page for conseiller
   ];

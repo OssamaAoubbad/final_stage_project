@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:est1/utils/config.dart';
 import 'package:get/get.dart';
-import 'package:est1/conseiller/screen/conseiller_details.dart'; // Assurez-vous que le chemin est correct
+import 'package:est1/conseiller/screen/conseiller_details.dart'; 
+import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 class ConseillerCard extends StatelessWidget {
   const ConseillerCard({
@@ -19,71 +20,69 @@ class ConseillerCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      height: 150,
+      height: 200,
       child: GestureDetector(
+        onTap: () {
+          Get.to(() => ConseillerDetails(conseiller: conseiller));
+        },
         child: Card(
           elevation: 5,
-          color: Colors.white,
-          child: Row(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Column(
             children: [
-              SizedBox(
-                width: Config.widthSize * 0.33,
-                child: Image.network(
-                  conseillerProfile,
-                  fit: BoxFit.fill,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Image.asset('assets/images/logo.png');
-                  },
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(15),
+                    topRight: Radius.circular(15),
+                  ),
+                  child: Image.network(
+                    conseillerProfile,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset('assets/images/logo.png');
+                    },
+                  ),
                 ),
               ),
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        "Mr $conseillerName",
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      "Mr $conseillerName",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
-                      Text(
-                        conseiller['category'] ?? 'No Category',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.normal,
-                        ),
+                    ),
+                    Text(
+                      conseiller['category'] ?? 'No Category',
+                      style: const TextStyle(
+                        fontSize: 14,
                       ),
-                      const Spacer(),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: <Widget>[
-                          Icon(
-                            Icons.star_border,
-                            color: Colors.yellow,
-                            size: 16,
-                          ),
-                          Spacer(flex: 1),
-                          Text('4.5'),
-                          Spacer(flex: 1),
-                          Text('Reviews'),
-                          Spacer(flex: 1),
-                          Text('(20)'),
-                          Spacer(flex: 7),
-                        ],
+                    ),
+                    const SizedBox(height: 10),
+                    RatingBarIndicator(
+                      rating: 4.5,
+                      itemBuilder: (context, index) => const Icon(
+                        Icons.star,
+                        color: Colors.amber,
                       ),
-                    ],
-                  ),
+                      itemCount: 5,
+                      itemSize: 20.0,
+                      direction: Axis.horizontal,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        onTap: () {
-          Get.to(() => ConseillerDetails(conseiller: conseiller));
-        },
       ),
     );
   }

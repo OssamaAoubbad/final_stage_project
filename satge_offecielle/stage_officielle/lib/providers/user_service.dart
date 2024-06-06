@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class UserService extends ChangeNotifier{
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: 'http://192.168.0.142:8000/api',
+    baseUrl: 'http://192.168.184.116:80/api',
     validateStatus: (status) {
       return status != null && status < 500;
     },
@@ -69,31 +69,33 @@ Future<Map<String, dynamic>> getUser(String token) async {
   }
 
   Future<bool> updateProfilePhoto(String token, File profilePhoto) async {
-  try {
-    String fileName = profilePhoto.path.split('/').last;
-    FormData formData = FormData.fromMap({
-      'profile_photo': await MultipartFile.fromFile(profilePhoto.path, filename: fileName),
-    });
+    try {
+      String fileName = profilePhoto.path.split('/').last;
+      FormData formData = FormData.fromMap({
+        'profile_photo': await MultipartFile.fromFile(profilePhoto.path, filename: fileName),
+      });
 
-    var response = await _dio.post(
-      '/user/profile-photo',
-      data: formData,
-      options: Options(headers: {'Authorization': 'Bearer $token'}),
-    );
+      var response = await _dio.post(
+        '/user/profile-photo',
+        data: formData,
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      );
 
-    if (response.statusCode == 200 && response.data != null) {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString('profile_photo_url', response.data['profile_photo_url']);
-      return true;
-    } else {
+      if (response.statusCode == 200 && response.data != null) {
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('profile_photo_url', response.data['profile_photo_url']);
+        return true;
+      } else {
+        print("Failed to update profile photo: ${response.statusCode} ${response.data}");
+        return false;
+      }
+    } catch (error) {
+      print("Erreur lors de la mise à jour de la photo de profil: $error");
       return false;
     }
-  } catch (error) {
-    print("Erreur lors de la mise à jour de la photo de profil: $error");
-    return false;
   }
-}
 
+ 
 
   Future<bool> registerUser(String username, String email, String password) async {
     try {

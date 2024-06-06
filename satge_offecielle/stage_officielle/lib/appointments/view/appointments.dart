@@ -429,32 +429,30 @@ class ScheduleCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           const Icon(
             Icons.calendar_today,
             color: Colors.black,
             size: 18,
           ),
-          const SizedBox(
-            width: 10,
-          ),
-          Text(
-            '$day, $date',
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 16,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '$day, $date',
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 10),
           const Icon(
             Icons.access_alarm,
             color: Colors.black,
             size: 18,
           ),
-          const SizedBox(
-            width: 10,
-          ),
+          const SizedBox(width: 10),
           Text(
             time,
             style: const TextStyle(

@@ -25,11 +25,58 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
     String? token = prefs.getString('token');
     if (token != null) {
       final dioProvider = Provider.of<DioProvider>(context, listen: false);
-      conversations = await dioProvider.getConversations(token);
-      setState(() {
-        isLoading = false;
-      });
+      try {
+        List<dynamic> response = await dioProvider.getConversations(token);
+        if (mounted) {
+          setState(() {
+            conversations = response;
+            isLoading = false;
+          });
+        }
+      } catch (e) {
+        print("Error fetching conversations: $e");
+      }
     }
+  }
+
+  void _deleteConversationFromFront(int conversationId) {
+    setState(() {
+      conversations.removeWhere((conversation) => conversation['id'] == conversationId);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Conversation deleted from front-end')),
+    );
+  }
+
+  void _showConversationActions(BuildContext context, int conversationId) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: Icon(Icons.delete, color: Colors.red),
+              title: Text('Delete'),
+              onTap: () {
+                Navigator.pop(context);
+                _deleteConversationFromFront(conversationId);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.cancel),
+              title: Text('Cancel'),
+              onTap: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadConversations();
   }
 
   @override
@@ -40,37 +87,43 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())
-          : ListView.builder(
-        itemCount: conversations.length,
-        itemBuilder: (context, index) {
-          var conversation = conversations[index];
-          return ListTile(
-            leading: CircleAvatar(
-              backgroundImage: NetworkImage(conversation['profile_photo_url']),
-            ),
-            title: Text(conversation['name']),
-            subtitle: Text(conversation['last_message']),
-            trailing: conversation['unread_count'] > 0
-                ? CircleAvatar(
-              radius: 12,
-              backgroundColor: Colors.green,
-              child: Text(
-                conversation['unread_count'].toString(),
-                style: TextStyle(color: Colors.white, fontSize: 12),
+          : RefreshIndicator(
+              onRefresh: _loadConversations,
+              child: ListView.builder(
+                itemCount: conversations.length,
+                itemBuilder: (context, index) {
+                  var conversation = conversations[index];
+                  return GestureDetector(
+                    onLongPress: () => _showConversationActions(context, conversation['id']),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundImage: NetworkImage(conversation['profile_photo_url']),
+                      ),
+                      title: Text(conversation['name']),
+                      subtitle: Text(conversation['last_message']),
+                      trailing: conversation['unread_count'] > 0
+                          ? CircleAvatar(
+                              radius: 12,
+                              backgroundColor: Colors.green,
+                              child: Text(
+                                conversation['unread_count'].toString(),
+                                style: TextStyle(color: Colors.white, fontSize: 12),
+                              ),
+                            )
+                          : null,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ChatScreenEtudiant(conversationId: conversation['id']),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
-            )
-                : null,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ChatScreenEtudiant(conversationId: conversation['id']),
-                ),
-              );
-            },
-          );
-        },
-      ),
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
