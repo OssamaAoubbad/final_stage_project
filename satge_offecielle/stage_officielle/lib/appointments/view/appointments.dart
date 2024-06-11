@@ -30,7 +30,8 @@ class _AppointmentPageState extends State<AppointmentPage> {
   Future<void> getAppointments() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token') ?? '';
-    final appointmentResponse = await AppointmentService().getAppointments(token);
+    final appointmentResponse =
+        await AppointmentService().getAppointments(token);
     print(appointmentResponse);
 
     if (appointmentResponse != 'Error' &&
@@ -80,7 +81,8 @@ class _AppointmentPageState extends State<AppointmentPage> {
       status: 'cancel',
     );
     if (response) {
-      final markAvailableResponse = await CalendarService().updateReservation(token, conseillerId, date, time);
+      final markAvailableResponse = await CalendarService()
+          .updateReservation(token, conseillerId, date, time);
       if (markAvailableResponse) {
         getAppointments(); // Refresh the appointments list
       } else {
@@ -93,17 +95,20 @@ class _AppointmentPageState extends State<AppointmentPage> {
     }
   }
 
-  Future<void> showRescheduleDialog(int appointmentId, String date, int conseillerId) async {
+  Future<void> showRescheduleDialog(
+      int appointmentId, String date, int conseillerId) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String token = prefs.getString('token') ?? '';
 
     if (token.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("You need to be logged in to reschedule an appointment.")));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content:
+              Text("You need to be logged in to reschedule an appointment.")));
       return;
     }
 
-    final timeSlots = await CalendarService().fetchCalendarData(token, conseillerId);
+    final timeSlots =
+        await CalendarService().fetchCalendarData(token, conseillerId);
     if (timeSlots != null && timeSlots[DateTime.parse(date)] != null) {
       Map<String, bool> daySlots = timeSlots[DateTime.parse(date)] ?? {};
       List<String> availableTimes = [];
@@ -117,12 +122,13 @@ class _AppointmentPageState extends State<AppointmentPage> {
 
       if (availableTimes.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("No available times for this date.")));
+            const SnackBar(content: Text("No available times for this date.")));
         return;
       }
 
       // Get the current time of the appointment
-      var currentAppointment = schedules.firstWhere((schedule) => schedule['id'] == appointmentId);
+      var currentAppointment =
+          schedules.firstWhere((schedule) => schedule['id'] == appointmentId);
       String currentTime = currentAppointment['time'];
 
       showDialog(
@@ -138,11 +144,15 @@ class _AppointmentPageState extends State<AppointmentPage> {
                   onTap: () async {
                     // Make the current time available again
                     await CalendarService().updateReservation(
-                      token, conseillerId, date, currentTime,
+                      token,
+                      conseillerId,
+                      date,
+                      currentTime,
                     );
 
                     // Update the appointment with the new time
-                    final response = await AppointmentService().updateAppointment(
+                    final response =
+                        await AppointmentService().updateAppointment(
                       appointmentId,
                       token,
                       date: date,
@@ -151,7 +161,10 @@ class _AppointmentPageState extends State<AppointmentPage> {
                     if (response) {
                       // Reserve the new time slot
                       await CalendarService().updateReservation(
-                        token, conseillerId, date, time,
+                        token,
+                        conseillerId,
+                        date,
+                        time,
                       );
                       if (mounted) {
                         setState(() {
@@ -174,7 +187,7 @@ class _AppointmentPageState extends State<AppointmentPage> {
       // Handle no available times
       print("Pas d'heures disponibles pour cette date");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No available times for this date.")));
+          const SnackBar(content: Text("No available times for this date.")));
     }
   }
 
@@ -280,6 +293,7 @@ class _AppointmentPageState extends State<AppointmentPage> {
                 itemCount: filteredSchedules.length,
                 itemBuilder: ((context, index) {
                   var schedule = filteredSchedules[index];
+                  var image = schedule['conseiller_profile'];
                   bool isLastElement = filteredSchedules.length + 1 == index;
                   return Card(
                     shape: RoundedRectangleBorder(
@@ -299,8 +313,7 @@ class _AppointmentPageState extends State<AppointmentPage> {
                           Row(
                             children: [
                               CircleAvatar(
-                                backgroundImage: NetworkImage(
-                                    schedule['conseiller_profile']),
+                                backgroundImage: NetworkImage('http://192.168.28.116$image'),
                               ),
                               const SizedBox(
                                 width: 10,
@@ -341,7 +354,8 @@ class _AppointmentPageState extends State<AppointmentPage> {
                           const SizedBox(
                             height: 15,
                           ),
-                          if (schedule['status'] != 'cancel') // Only show buttons if status is not cancel
+                          if (schedule['status'] !=
+                              'cancel') // Only show buttons if status is not cancel
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [

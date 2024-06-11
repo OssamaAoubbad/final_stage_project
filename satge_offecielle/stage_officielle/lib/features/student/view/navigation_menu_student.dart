@@ -41,13 +41,13 @@ class NavigationController extends GetxController {
   Rx<int> selectedIndex = 0.obs;
   final screens = [
 
-    const HomePage(),
+     HomePage(),
     const AppointmentPage(),
     const EventsPage(), 
     // Add EventsPage to the screens list
     ChatListScreenEtudiant(), // Chat screen for students
    // Replace with the actual NotificationPage
-    const AppSettingsStudentScreen(),
+     AppSettingsStudentScreen(),
 
  // Replace with actual settings page for student
   ];

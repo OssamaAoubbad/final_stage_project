@@ -41,9 +41,11 @@ class _HomePageConseillerState extends State<HomePageConseiller> {
       _conseillerName = _profileData?['user']['name'];
       _profilePhotoUrl = _profileData?['user']['profile_photo_url'] ??
           'https://via.placeholder.com/150';
+      print(_profilePhotoUrl);
 
       // Fetch list of students
       _etudiants = await _etudiantService.getEtudiants(token);
+      print(_etudiants);
     } catch (error) {
       print('Error loading data: $error');
     }
@@ -80,7 +82,7 @@ class _HomePageConseillerState extends State<HomePageConseiller> {
                           CircleAvatar(
                             radius: 30,
                             backgroundImage: NetworkImage(
-                              _profilePhotoUrl!,
+                              'http://192.168.28.116$_profilePhotoUrl',
                             ),
                           ),
                         ],
@@ -127,6 +129,7 @@ class _HomePageConseillerState extends State<HomePageConseiller> {
                       Column(
                         children: List.generate(_etudiants.length, (index) {
                           var etudiant = _etudiants[index];
+                           var profilePhotoEtudiant = etudiant['profile_photo_url'];
                           return Container(
                             margin: const EdgeInsets.only(bottom: 15),
                             padding: const EdgeInsets.all(20),
@@ -139,7 +142,7 @@ class _HomePageConseillerState extends State<HomePageConseiller> {
                                 CircleAvatar(
                                   radius: 30,
                                   backgroundImage: NetworkImage(
-                                    etudiant['profile_photo_path'] ??
+                                    "http://192.168.28.116$profilePhotoEtudiant" ??
                                         'https://via.placeholder.com/150',
                                   ),
                                 ),
@@ -176,6 +179,7 @@ class _HomePageConseillerState extends State<HomePageConseiller> {
                           );
                         }),
                       ),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),

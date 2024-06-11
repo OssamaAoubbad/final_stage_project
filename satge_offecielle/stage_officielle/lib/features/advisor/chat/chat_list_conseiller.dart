@@ -7,7 +7,8 @@ import 'chat_screen_conseiller.dart';
 
 class ChatListScreenConseiller extends StatefulWidget {
   @override
-  _ChatListScreenConseillerState createState() => _ChatListScreenConseillerState();
+  _ChatListScreenConseillerState createState() =>
+      _ChatListScreenConseillerState();
 }
 
 class _ChatListScreenConseillerState extends State<ChatListScreenConseiller> {
@@ -41,7 +42,8 @@ class _ChatListScreenConseillerState extends State<ChatListScreenConseiller> {
 
   void _deleteConversationFromFront(int conversationId) {
     setState(() {
-      conversations.removeWhere((conversation) => conversation['id'] == conversationId);
+      conversations
+          .removeWhere((conversation) => conversation['id'] == conversationId);
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Conversation deleted from front-end')),
@@ -93,11 +95,15 @@ class _ChatListScreenConseillerState extends State<ChatListScreenConseiller> {
                 itemCount: conversations.length,
                 itemBuilder: (context, index) {
                   var conversation = conversations[index];
+                  var urlImage = conversation['profile_photo_url'];
+
                   return GestureDetector(
-                    onLongPress: () => _showConversationActions(context, conversation['id']),
+                    onLongPress: () =>
+                        _showConversationActions(context, conversation['id']),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(conversation['profile_photo_url']),
+                        backgroundImage:
+                            NetworkImage('http://192.168.28.116$urlImage'),
                       ),
                       title: Text(conversation['name']),
                       subtitle: Text(conversation['last_message']),
@@ -107,7 +113,8 @@ class _ChatListScreenConseillerState extends State<ChatListScreenConseiller> {
                               backgroundColor: Colors.green,
                               child: Text(
                                 conversation['unread_count'].toString(),
-                                style: TextStyle(color: Colors.white, fontSize: 12),
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 12),
                               ),
                             )
                           : null,
@@ -115,7 +122,8 @@ class _ChatListScreenConseillerState extends State<ChatListScreenConseiller> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => ChatScreenConseiller(conversationId: conversation['id']),
+                            builder: (context) => ChatScreenConseiller(
+                                conversationId: conversation['id']),
                           ),
                         );
                       },

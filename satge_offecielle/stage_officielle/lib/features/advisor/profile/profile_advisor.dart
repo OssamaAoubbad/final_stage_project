@@ -1,10 +1,10 @@
 import 'dart:io';
-import 'package:est1/providers/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:est1/utils/constants/sizes.dart';
+import 'package:est1/providers/user_service.dart';
 
 class AppProfileScreenConseiller extends StatefulWidget {
   const AppProfileScreenConseiller({super.key});
@@ -21,7 +21,7 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
   final TextEditingController _dobController = TextEditingController();
   File? _profileImage;
   late Future<Map<String, dynamic>> _profileData;
-  bool _isPickingImage = false; // Variable to track if image picker is active
+  bool _isPickingImage = false;
 
   @override
   void initState() {
@@ -60,9 +60,9 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
   }
 
   Future<void> _pickImage() async {
-    if (_isPickingImage) return; // If already picking an image, return immediately
+    if (_isPickingImage) return;
     setState(() {
-      _isPickingImage = true; // Set the flag to true when starting image picking
+      _isPickingImage = true;
     });
     final ImagePicker picker = ImagePicker();
     final XFile? pickedFile;
@@ -71,7 +71,7 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
     } catch (e) {
       print('Image picker error: $e');
       setState(() {
-        _isPickingImage = false; // Reset the flag if picking image fails
+        _isPickingImage = false;
       });
       return;
     }
@@ -102,7 +102,7 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
           throw Exception('Failed to update profile photo on the server');
         }
       } catch (error) {
-        print('Failed to update profile photo: $error'); // Debug statement
+        print('Failed to update profile photo: $error');
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Failed to update profile photo'),
           backgroundColor: Colors.red,
@@ -113,7 +113,7 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
     }
 
     setState(() {
-      _isPickingImage = false; // Reset the flag after picking image
+      _isPickingImage = false;
     });
   }
 
@@ -136,10 +136,13 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
     if (_profileImage != null) {
       return FileImage(_profileImage!);
     } else if (profilePhotoUrl != null && profilePhotoUrl.isNotEmpty) {
-      if (Uri.parse(profilePhotoUrl).isAbsolute) {
+      final Uri uri = Uri.parse(profilePhotoUrl);
+      if (uri.isAbsolute) {
         return CachedNetworkImageProvider(profilePhotoUrl);
       } else {
-        return AssetImage('assets/images/users-icon.jpg');
+        // Remplacer par l'adresse IP correcte de votre serveur local
+        final String fullUrl = 'http://192.168.184.253:80/$profilePhotoUrl';
+        return CachedNetworkImageProvider(fullUrl);
       }
     } else {
       return AssetImage('assets/images/users-icon.jpg');
@@ -161,7 +164,7 @@ class _AppProfileScreenConseillerState extends State<AppProfileScreenConseiller>
             return Center(child: Text('No profile data found'));
           } else {
             final profile = snapshot.data!;
-            final profilePhotoUrl = profile['user']['profile_photo_url'] ?? '';
+            final profilePhotoUrl = profile['profile_photo_url'] ?? 'assets/images/users-icon.jpg';
             final profileImage = _getProfileImage(profilePhotoUrl);
 
             return SingleChildScrollView(

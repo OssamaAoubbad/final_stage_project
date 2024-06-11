@@ -81,6 +81,7 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
             return const Center(child: Text('No profile data found'));
           } else {
             final profile = snapshot.data!;
+            var urlImage = profile['user']['profile_photo_url'] ?? '';
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -90,12 +91,14 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                         const CAppBar(
                           title: Text(
                             'Account',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                         ),
                         ListTile(
                           leading: AppCircularImage(
-                            imageUrl: profile['user']['profile_photo_url'] ?? '',
+                            imageUrl:
+                                "http://192.168.28.116$urlImage",
                             width: 80,
                             height: 80,
                           ),
@@ -104,8 +107,10 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                           subtitle: Text(profile['user']['email'] ?? '',
                               style: Theme.of(context).textTheme.bodyMedium),
                           trailing: IconButton(
-                            onPressed: () => Get.to(() => const AppProfileScreenConseiller()),
-                            icon: const Icon(Iconsax.edit, color: AppColors.white),
+                            onPressed: () => Get.to(
+                                () => const AppProfileScreenConseiller()),
+                            icon: const Icon(Iconsax.edit,
+                                color: AppColors.white),
                           ),
                         ),
                         const SizedBox(height: AppSizes.spaceBtwSections),
@@ -117,8 +122,7 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         const AppSectionHeading(
-                            title: "Account Settings",
-                            showActionButton: false),
+                            title: "Account Settings", showActionButton: false),
                         const SizedBox(height: AppSizes.spaceBtwItems),
                         AppSettingsMenuTile(
                           icon: Iconsax.notification,
@@ -128,7 +132,8 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) => const NotificationScreen()),
+                                  builder: (context) =>
+                                      const NotificationScreen()),
                             );
                           },
                         ),
@@ -138,7 +143,8 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                           title: 'Calendar',
                           subTitle: 'Manage calendar',
                           onTap: () async {
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                            SharedPreferences prefs =
+                                await SharedPreferences.getInstance();
                             String? token = prefs.getString('token');
                             int? conseillerid = prefs.getInt('userId');
                             print(conseillerid);
@@ -146,12 +152,14 @@ class AppSettingsAdvisorScreen extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => CalendarPage(idConseiller: conseillerid),
+                                  builder: (context) =>
+                                      CalendarPage(idConseiller: conseillerid),
                                 ),
                               );
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Conseiller ID not found')),
+                                SnackBar(
+                                    content: Text('Conseiller ID not found')),
                               );
                             }
                           },
@@ -204,7 +212,8 @@ class AppCircularImage extends StatelessWidget {
       backgroundImage: imageUrl.isNotEmpty
           ? NetworkImage(imageUrl) as ImageProvider
           : AssetImage('assets/images/users-icon.jpg'),
-      onBackgroundImageError: (_, __) => const AssetImage('assets/images/users-icon.jpg'),
+      onBackgroundImageError: (_, __) =>
+          const AssetImage('assets/images/users-icon.jpg'),
     );
   }
 }

@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:est1/utils/config.dart';
 
 class AppointmentCard extends StatelessWidget {
-  const AppointmentCard({super.key, required this.conseiller, required this.color});
+  const AppointmentCard(
+      {super.key, required this.conseiller, required this.color});
 
   final Map<String, dynamic> conseiller;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
-    String conseillerProfileUrl = conseiller['conseiller_profile'] ?? 'assets/images/logo.png';
+    String conseillerProfileUrl =
+        conseiller['conseiller_profile'] ?? 'assets/images/logo.png';
+    print(conseillerProfileUrl);
     String conseillerName = conseiller['conseiller_name'] ?? 'Unknown';
     String category = conseiller['category'] ?? 'No Category';
 
@@ -29,7 +32,8 @@ class AppointmentCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundImage: NetworkImage(conseillerProfileUrl),
+                    backgroundImage: NetworkImage(
+                        'http://192.168.28.116$conseillerProfileUrl'),
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -37,12 +41,16 @@ class AppointmentCard extends StatelessWidget {
                     children: [
                       Text(
                         'Mr/Mrs $conseillerName',
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         category,
-                        style: const TextStyle(color: Colors.white70, fontSize: 14),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 14),
                       ),
                     ],
                   ),

@@ -31,6 +31,7 @@ class ConseillerCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
           ),
           child: Column(
+
             children: [
               Expanded(
                 child: ClipRRect(
@@ -39,8 +40,9 @@ class ConseillerCard extends StatelessWidget {
                     topRight: Radius.circular(15),
                   ),
                   child: Image.network(
-                    conseillerProfile,
+                    'http://192.168.28.116$conseillerProfile',
                     width: double.infinity,
+                    height: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Image.asset('assets/images/logo.png');

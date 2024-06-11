@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:est1/features/authentification/model/auth_model.dart';
@@ -6,6 +7,8 @@ import 'package:est1/conseiller/components/conseiller_card.dart';
 import 'package:est1/utils/config.dart';
 import 'package:intl/intl.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';  // Ajouter cette ligne
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -15,6 +18,18 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  File? _profileImage;
+
+  // Ajouter une méthode pour sélectionner une image
+  Future<void> _pickImage() async {
+    final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      setState(() {
+        _profileImage = File(pickedFile.path);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     Config().init(context);
@@ -22,7 +37,7 @@ class _HomePageState extends State<HomePage> {
     Map<String, dynamic> appointment = Provider.of<AuthModel>(context).getAppointment;
     List<dynamic> conseillers = Provider.of<AuthModel>(context).getConseiller;
 
-    if (user.isEmpty || user == null) {
+    if (user.isEmpty) {
       return const Scaffold(
         body: Center(
           child: CircularProgressIndicator(),
@@ -31,7 +46,11 @@ class _HomePageState extends State<HomePage> {
     }
 
     String userName = user['name'] ?? 'No Name';
-    String userProfileImage = user['profile_photo_url'] ?? 'assets/images/logo.png';
+    String? profilePhotoPath = user['profile_photo_url'];
+    final profilePhotoUrl = profilePhotoPath != null && profilePhotoPath.isNotEmpty
+        ? 'http://192.168.28.116$profilePhotoPath'
+        : null;
+
     String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
     List<dynamic> todayAppointments = appointment['appointments']?.where((appt) {
@@ -69,9 +88,16 @@ class _HomePageState extends State<HomePage> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundImage: NetworkImage(userProfileImage),
+                    GestureDetector(
+                      onTap: _pickImage,  // Permettre à l'utilisateur de cliquer pour sélectionner une image
+                      child: CircleAvatar(
+                        radius: 30,
+                        backgroundImage: _profileImage != null
+                            ? FileImage(_profileImage!)
+                            : (profilePhotoUrl != null
+                                ? CachedNetworkImageProvider(profilePhotoUrl)
+                                : const AssetImage('assets/images/users-icon.jpg')) as ImageProvider,
+                      ),
                     ),
                   ],
                 ),

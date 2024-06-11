@@ -292,6 +292,7 @@ class _AppointmentPageConseillerState extends State<AppointmentPageConseiller> {
                 itemCount: filteredSchedules.length,
                 itemBuilder: ((context, index) {
                   var schedule = filteredSchedules[index];
+                  var image = schedule['etudiant_profile'];
                   bool isLastElement = filteredSchedules.length + 1 == index;
                   return Card(
                     shape: RoundedRectangleBorder(
@@ -311,8 +312,8 @@ class _AppointmentPageConseillerState extends State<AppointmentPageConseiller> {
                           Row(
                             children: [
                               CircleAvatar(
-                                backgroundImage: NetworkImage(
-                                    schedule['etudiant_profile']),
+                                backgroundImage:
+                                    NetworkImage('http://192.168.28.116$image'),
                               ),
                               const SizedBox(
                                 width: 10,
@@ -418,6 +419,7 @@ class _AppointmentPageConseillerState extends State<AppointmentPageConseiller> {
     );
   }
 }
+
 class ScheduleCard extends StatelessWidget {
   const ScheduleCard({
     Key? key,

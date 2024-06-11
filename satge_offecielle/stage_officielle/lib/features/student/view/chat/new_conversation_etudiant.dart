@@ -6,10 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class NewConversationScreenEtudiant extends StatefulWidget {
   @override
-  _NewConversationScreenEtudiantState createState() => _NewConversationScreenEtudiantState();
+  _NewConversationScreenEtudiantState createState() =>
+      _NewConversationScreenEtudiantState();
 }
 
-class _NewConversationScreenEtudiantState extends State<NewConversationScreenEtudiant> {
+class _NewConversationScreenEtudiantState
+    extends State<NewConversationScreenEtudiant> {
   List<dynamic> conseillers = [];
   List<dynamic> conversations = [];
   bool isLoading = true;
@@ -71,10 +73,12 @@ class _NewConversationScreenEtudiantState extends State<NewConversationScreenEtu
       );
 
       if (existingConversation != null) {
+        Navigator.pop(context);
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => ChatScreenEtudiant(conversationId: existingConversation['id']),
+            builder: (context) =>
+                ChatScreenEtudiant(conversationId: existingConversation['id']),
           ),
         );
       } else {
@@ -89,14 +93,16 @@ class _NewConversationScreenEtudiantState extends State<NewConversationScreenEtu
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ChatScreenEtudiant(conversationId: response.data['id']),
+                  builder: (context) =>
+                      ChatScreenEtudiant(conversationId: response.data['id']),
                 ),
               );
             });
           } else if (response.statusCode == 302) {
             print('Redirected to: ${response.headers.value('location')}');
           } else {
-            print('Failed to create conversation, status code: ${response.statusCode}');
+            print(
+                'Failed to create conversation, status code: ${response.statusCode}');
           }
         } catch (e) {
           print("Error creating conversation: $e");
@@ -119,10 +125,11 @@ class _NewConversationScreenEtudiantState extends State<NewConversationScreenEtu
               itemCount: conseillers.length,
               itemBuilder: (context, index) {
                 var conseiller = conseillers[index];
+                var image=conseiller['profile_photo_path'];
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundImage:
-                        NetworkImage(conseiller['profile_photo_path'] ?? ''),
+                        NetworkImage('http://192.168.28.116/storage/$image'),
                   ),
                   title: Text(conseiller['name']),
                   onTap: () {

@@ -71,6 +71,8 @@ class _NewConversationScreenConseillerState
       );
 
       if (existingConversation != null) {
+        Navigator.pop(context);
+
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -90,15 +92,16 @@ class _NewConversationScreenConseillerState
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ChatScreenConseiller(
-                      conversationId: response.data['id']),
+                  builder: (context) =>
+                      ChatScreenConseiller(conversationId: response.data['id']),
                 ),
               );
             });
           } else if (response.statusCode == 302) {
             print('Redirected to: ${response.headers.value('location')}');
           } else {
-            print( 'Failed to create conversation, status code: ${response.statusCode}');
+            print(
+                'Failed to create conversation, status code: ${response.statusCode}');
           }
         } catch (e) {
           print("Error creating conversation: $e");
@@ -121,15 +124,15 @@ class _NewConversationScreenConseillerState
               itemCount: etudiants.length,
               itemBuilder: (context, index) {
                 var etudiant = etudiants[index];
+                var image = etudiant['profile_photo_path'];
+                print(image);
+
                 return ListTile(
                   leading: CircleAvatar(
-                    backgroundImage: etudiant['profile_photo_path'] != null
-                        ? NetworkImage(etudiant['profile_photo_path'])
-                        : AssetImage('assets/images/default_profile.png')
-                            as ImageProvider, // Use a default image if null
+                    backgroundImage:
+                        NetworkImage('http://192.168.28.116/storage/$image'),
                   ),
-                  title: Text(
-                      etudiant['name'] ?? 'Unknown Name'), // Handle null name
+                  title: Text(etudiant['name']),
                   onTap: () {
                     _createOrOpenConversation(etudiant['id']);
                   },

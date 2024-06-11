@@ -1,4 +1,7 @@
+import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:est1/appointments/view/appointment_conseiller.dart';
+import 'package:est1/appointments/view/appointments.dart';
 import 'package:est1/common/widgets/list_tile/user_profile_tile.dart';
 import 'package:est1/features/authentification/view/login/login_view.dart';
 import 'package:est1/features/notification/view/notificationView.dart';
@@ -17,7 +20,8 @@ import 'package:est1/utils/constants/colors.dart';
 import 'package:est1/utils/constants/sizes.dart';
 
 class AppSettingsStudentScreen extends StatelessWidget {
-  const AppSettingsStudentScreen({super.key});
+  AppSettingsStudentScreen({super.key});
+  File? _profileImage;
 
   Future<void> showLogoutConfirmation(BuildContext context) async {
     final result = await showDialog<bool>(
@@ -81,6 +85,10 @@ class AppSettingsStudentScreen extends StatelessWidget {
             return const Center(child: Text('No profile data found'));
           } else {
             final profile = snapshot.data!;
+                        final profilePhotoUrl1 = profile['user']['profile_photo_url'];
+
+            final profilePhotoUrl = 'http://192.168.28.116$profilePhotoUrl1';
+
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -91,15 +99,16 @@ class AppSettingsStudentScreen extends StatelessWidget {
                           title: Text('Account', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                         ),
                         ListTile(
-                          leading: AppCircularImage(
-                            imageProvider: NetworkImage(profile['user']['profile_photo_path']),
-                            width: 80,
-                            height: 80,
+                          leading: CircleAvatar(
+                            radius: 40,
+                            backgroundImage: _profileImage != null
+                                ? FileImage(_profileImage!)
+                                : (profilePhotoUrl.isNotEmpty
+                                    ? CachedNetworkImageProvider(profilePhotoUrl)
+                                    : const AssetImage('assets/images/users-icon.jpg')) as ImageProvider,
                           ),
-                          title: Text(profile['user']['name'],
-                              style: Theme.of(context).textTheme.titleLarge),
-                          subtitle: Text(profile['user']['email'],
-                              style: Theme.of(context).textTheme.bodyMedium),
+                          title: Text(profile['user']['name'], style: Theme.of(context).textTheme.titleLarge),
+                          subtitle: Text(profile['user']['email'], style: Theme.of(context).textTheme.bodyMedium),
                           trailing: IconButton(
                             onPressed: () => Get.to(() => const AppProfileScreenStudent()),
                             icon: const Icon(Iconsax.edit, color: AppColors.white),
@@ -123,29 +132,15 @@ class AppSettingsStudentScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSizes.spaceBtwItems),
                         AppSettingsMenuTile(
-                          icon: Iconsax.bag_tick,
-                          title: 'My Appointments',
-                          subTitle: 'In-progress and Completed Appointments',
-                          onTap: () {
-                              Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>  AppointmentPageConseiller()),
-                      );
-                          },
-                        ),
-                        const SizedBox(height: AppSizes.spaceBtwItems),
-                        AppSettingsMenuTile(
                           icon: Iconsax.notification,
                           title: 'Notifications',
                           subTitle: 'Set any kind of notification message',
                           onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const NotificationScreen()),
-                      );
-                    },
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const NotificationScreen()),
+                            );
+                          },
                         ),
                         const SizedBox(height: AppSizes.spaceBtwItems),
                         AppSettingsMenuTile(
@@ -160,11 +155,10 @@ class AppSettingsStudentScreen extends StatelessWidget {
                           title: 'Message',
                           subTitle: 'Select an advisor and start chat',
                           onTap: () {
-                             Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>  ChatListScreenEtudiant()),
-                      );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => ChatListScreenEtudiant()),
+                            );
                           },
                         ),
                         const SizedBox(height: AppSizes.spaceBtwSections),
@@ -185,6 +179,7 @@ class AppSettingsStudentScreen extends StatelessWidget {
     );
   }
 }
+
 class AppCircularImage extends StatelessWidget {
   final ImageProvider<Object> imageProvider;
   final double width;

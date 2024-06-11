@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationService extends ChangeNotifier{
-  final Dio _dio = Dio(BaseOptions(baseUrl: 'http://192.168.184.116:80/api'));
+  final Dio _dio = Dio(BaseOptions(baseUrl: 'http://192.168.28.116:80/api'));
 
   Future<List<dynamic>> fetchNotifications() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();

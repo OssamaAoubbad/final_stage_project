@@ -3,14 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Etudiant;
-use App\Models\Conseiller;
-use App\Models\Appointments;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
@@ -19,32 +15,37 @@ class UserController extends Controller
     {
         $user = Auth::user();
         $details = null;
- 
 
         if ($user->type === 'etudiant') {
             $details = $user->etudiant;
         } elseif ($user->type === 'conseiller') {
             $details = $user->conseiller;
+        }
 
+        // Construit l'URL absolue pour la photo de profil
+        if ($user->profile_photo_path) {
+            $profilePhotoUrl = url(Storage::url($user->profile_photo_path));
+        } else {
+            $profilePhotoUrl = null;
         }
 
         return response()->json([
             'user' => $user,
             'details' => $details,
-           
+            'profile_photo_url' => $profilePhotoUrl,
         ]);
     }
 
-     public function updateProfile(Request $request)
+    public function updateProfile(Request $request)
     {
-         $user = Auth::user();
+        $user = Auth::user();
         $user->update($request->only('name', 'email'));
 
         if ($user->type === 'etudiant') {
-          $user->etudiant->update($request->only('phone_number', 'gender', 'date_of_birth'));
+            $user->etudiant->update($request->only('phone_number', 'gender', 'date_of_birth'));
         } elseif ($user->type === 'conseiller') {
             $user->conseiller->update($request->only('phone_number', 'gender', 'date_of_birth'));
-         }
+        }
 
         return response()->json(['message' => 'Profile updated successfully']);
     }
@@ -54,24 +55,27 @@ class UserController extends Controller
         $request->validate([
             'profile_photo' => 'required|image|mimes:jpg,png,jpeg,gif,svg|max:2048',
         ]);
-    
+
         $user = Auth::user();
-    
+
         if ($request->hasFile('profile_photo')) {
             $file = $request->file('profile_photo');
             $path = $file->store('profile_photos', 'public');
-    
+
             $user->profile_photo_path = $path;
             $user->save();
-    
-            // Construct the full URL
+
+            // Construit l'URL absolue pour la photo de profil
             $fullUrl = url(Storage::url($path));
+
+            return response()->json([
+                'message' => 'Profile photo updated successfully',
+                'profile_photo_url' => $fullUrl
+            ]);
         }
-    
-        return response()->json(['message' => 'Profile photo updated successfully', 'profile_photo_url' => $fullUrl]);
+
+        return response()->json(['message' => 'No photo uploaded'], 400);
     }
-    
-    
 
     public function login(Request $request)
     {
@@ -89,16 +93,6 @@ class UserController extends Controller
         }
 
         return $user->createToken($request->email)->plainTextToken;
-
-        /*return response()->json([
-            'token' => $token,
-            'type' => $user->type, // Assuming 'type' is a column in the 'users' table
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email
-            ]
-        ]);*/
     }
 
     public function logout(Request $request)
@@ -180,6 +174,4 @@ class UserController extends Controller
 
         return view('conseillers.index')->with(['conseillers' => $conseillers]);
     }
-
-   
 }

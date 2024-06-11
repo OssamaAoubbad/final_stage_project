@@ -1,12 +1,14 @@
+import 'package:est1/providers/dio_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:est1/providers/event_service.dart';
+import 'package:flutter_rating_bar/flutter_rating_bar.dart'; // Import correct
 
 class FeedbackFormPage extends StatefulWidget {
   final int eventId;
 
-  const FeedbackFormPage({super.key, required this.eventId});
+  const FeedbackFormPage({Key? key, required this.eventId}) : super(key: key);
 
   @override
   _FeedbackFormPageState createState() => _FeedbackFormPageState();
@@ -14,10 +16,11 @@ class FeedbackFormPage extends StatefulWidget {
 
 class _FeedbackFormPageState extends State<FeedbackFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _ratingController = TextEditingController();
   final _feedbackController = TextEditingController();
 
   late EventService eventService;
+  bool _isLoading = false; // To handle loading state
+  double _rating = 0; // Initialize rating
 
   @override
   void didChangeDependencies() {
@@ -26,17 +29,24 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
   }
 
   Future<void> _submitFeedback() async {
-    if (_formKey.currentState!.validate()) {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _isLoading = true; // Show loading indicator
+    });
+
+    try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token') ?? '';
       final idUser = prefs.getInt('userId') ?? 0;
-
+      final userData = await DioProvider()
+          .getUser(token); // Assuming this is where you get user data
       final response = await eventService.submitFeedback(
         token,
         widget.eventId,
         idUser,
-        int.parse(_ratingController.text),
+        _rating.toInt(), // Use double rating
         _feedbackController.text,
+        userData['user']['name'], // Use user name from user data
       );
 
       if (response != 'Error') {
@@ -49,6 +59,14 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
           SnackBar(content: Text('Failed to submit feedback')),
         );
       }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    } finally {
+      setState(() {
+        _isLoading = false; // Hide loading indicator
+      });
     }
   }
 
@@ -56,7 +74,7 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Submit Feedback'),
+        title: Text('Submit Feedback'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -65,19 +83,21 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              TextFormField(
-                controller: _ratingController,
-                decoration: const InputDecoration(labelText: 'Rating (1-5)'),
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a rating';
-                  }
-                  final rating = int.tryParse(value);
-                  if (rating == null || rating < 1 || rating > 5) {
-                    return 'Please enter a valid rating between 1 and 5';
-                  }
-                  return null;
+              RatingBar.builder(
+                initialRating: _rating,
+                minRating: 1,
+                direction: Axis.horizontal,
+                allowHalfRating: true,
+                itemCount: 5,
+                itemPadding: EdgeInsets.symmetric(horizontal: 4.0),
+                itemBuilder: (context, _) => Icon(
+                  Icons.star,
+                  color: Colors.amber,
+                ),
+                onRatingUpdate: (rating) {
+                  setState(() {
+                    _rating = rating;
+                  });
                 },
               ),
               const SizedBox(height: 16),
@@ -94,8 +114,13 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: _submitFeedback,
-                child: const Text('Submit'),
+                onPressed: _isLoading
+                    ? null
+                    : _submitFeedback, // Disable button when loading
+                child: _isLoading
+                    ? CircularProgressIndicator(
+                        color: Colors.white) // Show loading indicator in button
+                    : const Text('Submit'),
               ),
             ],
           ),

@@ -30,6 +30,7 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
         if (mounted) {
           setState(() {
             conversations = response;
+            print(conversations);
             isLoading = false;
           });
         }
@@ -41,7 +42,8 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
 
   void _deleteConversationFromFront(int conversationId) {
     setState(() {
-      conversations.removeWhere((conversation) => conversation['id'] == conversationId);
+      conversations
+          .removeWhere((conversation) => conversation['id'] == conversationId);
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Conversation deleted from front-end')),
@@ -93,11 +95,14 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
                 itemCount: conversations.length,
                 itemBuilder: (context, index) {
                   var conversation = conversations[index];
+                  var image = conversation['profile_photo_url'];
                   return GestureDetector(
-                    onLongPress: () => _showConversationActions(context, conversation['id']),
+                    onLongPress: () =>
+                        _showConversationActions(context, conversation['id']),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(conversation['profile_photo_url']),
+                        backgroundImage:
+                            NetworkImage("http://192.168.28.116$image"),
                       ),
                       title: Text(conversation['name']),
                       subtitle: Text(conversation['last_message']),
@@ -107,7 +112,8 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
                               backgroundColor: Colors.green,
                               child: Text(
                                 conversation['unread_count'].toString(),
-                                style: TextStyle(color: Colors.white, fontSize: 12),
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 12),
                               ),
                             )
                           : null,
@@ -115,7 +121,8 @@ class _ChatListScreenEtudiantState extends State<ChatListScreenEtudiant> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => ChatScreenEtudiant(conversationId: conversation['id']),
+                            builder: (context) => ChatScreenEtudiant(
+                                conversationId: conversation['id']),
                           ),
                         );
                       },

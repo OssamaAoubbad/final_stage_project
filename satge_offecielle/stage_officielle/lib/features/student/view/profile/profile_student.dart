@@ -10,7 +10,8 @@ class AppProfileScreenStudent extends StatefulWidget {
   const AppProfileScreenStudent({super.key});
 
   @override
-  _AppProfileScreenStudentState createState() => _AppProfileScreenStudentState();
+  _AppProfileScreenStudentState createState() =>
+      _AppProfileScreenStudentState();
 }
 
 class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
@@ -53,56 +54,44 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
     };
     final success = await UserService().updateUser(token, data);
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile updated successfully')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Profile updated successfully')));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to update profile')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to update profile')));
     }
   }
 
   Future<void> _pickImage() async {
-    if (_isPickingImage) return; // If already picking an image, return immediately
+    if (_isPickingImage)
+      return; // If already picking an image, return immediately
     setState(() {
-      _isPickingImage = true; // Set the flag to true when starting image picking
+      _isPickingImage =
+          true; // Set the flag to true when starting image picking
     });
     final ImagePicker picker = ImagePicker();
-    final XFile? pickedFile;
-    try {
-      pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    } catch (e) {
-      print('Image picker error: $e');
-      setState(() {
-        _isPickingImage = false; // Reset the flag if picking image fails
-      });
-      return;
-    }
+    final XFile? pickedFile =
+        await picker.pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
       setState(() {
-        _profileImage = File(pickedFile!.path);
+        _profileImage = File(pickedFile.path);
       });
 
-      try {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final token = prefs.getString('token') ?? '';
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token') ?? '';
+      bool success =
+          await UserService().updateProfilePhoto(token, _profileImage!);
 
-        if (token.isEmpty) {
-          throw Exception('Token is missing');
-        }
-
-        bool success = await UserService().updateProfilePhoto(token, _profileImage!);
-
-        if (success) {
-          setState(() {
-            _profileData = _loadProfile();
-          });
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Profile photo updated successfully'),
-          ));
-        } else {
-          throw Exception('Failed to update profile photo on the server');
-        }
-      } catch (error) {
-        print('Failed to update profile photo: $error'); // Debug statement
+      if (success) {
+        setState(() {
+          _profileData =
+              _loadProfile(); // Reload profile to reflect the updated image
+        });
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Profile photo updated successfully'),
+        ));
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Failed to update profile photo'),
           backgroundColor: Colors.red,
@@ -162,7 +151,9 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
           } else {
             final profile = snapshot.data!;
             final profilePhotoUrl = profile['user']['profile_photo_url'];
-            final profileImage = _getProfileImage(profilePhotoUrl);
+            print(profilePhotoUrl);
+            final profileImage = _getProfileImage(
+                'http://192.168.28.116$profilePhotoUrl');
 
             return SingleChildScrollView(
               child: Padding(
@@ -190,7 +181,9 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
                       ),
                     ),
                     const SizedBox(height: AppSizes.spaceBtwItems),
-                    const Text('Profile Information', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('Profile Information',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: AppSizes.spaceBtwItems),
                     TextField(
                       controller: _nameController,
@@ -202,7 +195,9 @@ class _AppProfileScreenStudentState extends State<AppProfileScreenStudent> {
                       decoration: InputDecoration(labelText: 'Email'),
                     ),
                     const SizedBox(height: AppSizes.spaceBtwItems),
-                    const Text('Personal Information', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Text('Personal Information',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: AppSizes.spaceBtwItems),
                     TextField(
                       controller: _phoneNumberController,
