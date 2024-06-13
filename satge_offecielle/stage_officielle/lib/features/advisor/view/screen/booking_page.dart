@@ -9,7 +9,7 @@ import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:est1/common/components/custom_appbar.dart';
 import 'package:est1/providers/dio_provider.dart';
-import 'package:est1/conseiller/screen/success_booked.dart';
+import 'package:est1/features/advisor/view/screen/success_booked.dart';
 
 class BookingPage extends StatefulWidget {
   final int idConseiller;

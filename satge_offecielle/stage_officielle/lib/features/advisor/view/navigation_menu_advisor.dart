@@ -1,8 +1,8 @@
-import 'package:est1/appointments/view/appointment_conseiller.dart';
-import 'package:est1/events/view/event_page.dart';
-import 'package:est1/features/advisor/chat/chat_list_conseiller.dart';
-import 'package:est1/features/advisor/home/home_advisor.dart';
-import 'package:est1/features/advisor/settings/settings_advisor.dart';
+import 'package:est1/features/advisor/view/chat/chat_list_conseiller.dart';
+import 'package:est1/features/appointments/view/appointment_conseiller.dart';
+import 'package:est1/features/events/view/event_page.dart';
+import 'package:est1/features/advisor/view/home/home_advisor.dart';
+import 'package:est1/features/advisor/view/settings/settings_advisor.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';

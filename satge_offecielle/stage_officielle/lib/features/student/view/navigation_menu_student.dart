@@ -1,5 +1,5 @@
-import 'package:est1/appointments/view/appointments.dart';
-import 'package:est1/events/view/event_page.dart';
+import 'package:est1/features/appointments/view/appointments.dart';
+import 'package:est1/features/events/view/event_page.dart';
 import 'package:est1/features/notification/view/notificationView.dart';
 
 import 'package:est1/features/student/view/chat/chat_list_etudiant.dart';

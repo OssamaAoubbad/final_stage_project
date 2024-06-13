@@ -1,4 +1,4 @@
-import 'package:est1/features/advisor/chat/new_conversation_conseiller.dart';
+import 'package:est1/features/advisor/view/chat/new_conversation_conseiller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';

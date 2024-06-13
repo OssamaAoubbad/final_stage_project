@@ -1,7 +1,7 @@
 import 'package:est1/common/components/button.dart';
 import 'package:est1/common/components/custom_appbar.dart';
 import 'package:est1/features/authentification/model/auth_model.dart';
-import 'package:est1/conseiller/screen/booking_page.dart';
+import 'package:est1/features/advisor/view/screen/booking_page.dart';
 import 'package:est1/utils/config.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';

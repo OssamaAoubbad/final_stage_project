@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:est1/appointments/view/appointment_conseiller.dart';
-import 'package:est1/appointments/view/appointments.dart';
+import 'package:est1/features/appointments/view/appointment_conseiller.dart';
+import 'package:est1/features/appointments/view/appointments.dart';
 import 'package:est1/common/widgets/list_tile/user_profile_tile.dart';
 import 'package:est1/features/authentification/view/login/login_view.dart';
 import 'package:est1/features/notification/view/notificationView.dart';

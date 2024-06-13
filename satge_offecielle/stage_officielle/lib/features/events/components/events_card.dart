@@ -1,10 +1,10 @@
-import 'package:est1/events/view/event_feed.dart';
+import 'package:est1/features/events/view/event_feed.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:est1/providers/event_service.dart';
-import 'package:est1/events/view/event_details.dart';
+import 'package:est1/features/events/view/event_details.dart';
 
 class EventCard extends StatefulWidget {
   final Map<String, dynamic> event;

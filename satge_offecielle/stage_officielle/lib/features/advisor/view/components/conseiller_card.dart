@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:est1/utils/config.dart';
 import 'package:get/get.dart';
-import 'package:est1/conseiller/screen/conseiller_details.dart'; 
+import 'package:est1/features/advisor/view/screen/conseiller_details.dart'; 
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 class ConseillerCard extends StatelessWidget {

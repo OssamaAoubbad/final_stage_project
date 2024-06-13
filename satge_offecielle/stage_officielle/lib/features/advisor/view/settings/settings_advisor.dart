@@ -1,4 +1,4 @@
-import 'package:est1/conseiller/view/calendar.dart';
+import 'package:est1/features/advisor/view/settings/calendar.dart';
 import 'package:est1/features/authentification/view/login/login_view.dart';
 import 'package:est1/features/notification/view/notificationView.dart';
 import 'package:est1/providers/user_service.dart';
@@ -9,13 +9,13 @@ import 'package:est1/common/widgets/appbar/appbar.dart';
 import 'package:est1/common/widgets/custom_shapes/container/primary_header_container.dart';
 import 'package:est1/common/widgets/image/circulat_image.dart';
 import 'package:est1/common/widgets/list_tile/user_profile_tile.dart';
-import 'package:est1/features/advisor/profile/profile_advisor.dart';
-import 'package:est1/features/advisor/settings/widgets/section_heading.dart';
+import 'package:est1/features/advisor/view/profile/profile_advisor.dart';
+import 'package:est1/features/advisor/view/settings/widgets/section_heading.dart';
 import 'package:est1/utils/constants/colors.dart';
 import 'package:est1/utils/constants/sizes.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../providers/dio_provider.dart';
+import '../../../../providers/dio_provider.dart';
 
 class AppSettingsAdvisorScreen extends StatelessWidget {
   const AppSettingsAdvisorScreen({super.key});
